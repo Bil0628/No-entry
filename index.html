@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>未知错误</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            min-height: 100vh;
+            background: #000000;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            overflow-x: hidden;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0, 255, 0, 0.02) 0px, rgba(0,255,0,0.02) 1px, transparent 1px, transparent 4px);
+            pointer-events: none;
+            z-index: 10;
+        }
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            min-height: 100vh;
+            transition: opacity 0.5s ease, visibility 0.5s;
+            opacity: 1;
+            visibility: visible;
+            background: #000000;
+        }
+        .screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .login-container {
+            background: radial-gradient(circle at 30% 20%, #0a0a0a, #010101);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-card {
+            max-width: 450px;
+            width: 90%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid #6a3e2c;
+            border-radius: 28px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(180, 60, 20, 0.3);
+        }
+        .login-title {
+            font-size: 2rem;
+            letter-spacing: 5px;
+            color: #dc8a5a;
+            margin-bottom: 2rem;
+        }
+        .input-group {
+            margin: 1.5rem 0;
+            text-align: left;
+        }
+        .input-group label {
+            color: #aa7a5a;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+        }
+        .input-group input {
+            width: 100%;
+            background: #141414;
+            border: 1px solid #5a3a2a;
+            padding: 12px 15px;
+            font-family: monospace;
+            color: #f0c0a0;
+            border-radius: 18px;
+            outline: none;
+        }
+        .input-group input:focus {
+            border-color: #cc6a3a;
+        }
+        button {
+            background: #2a1a12;
+            border: 1px solid #b55a32;
+            color: #ffbc8c;
+            padding: 10px 20px;
+            border-radius: 40px;
+            width: 100%;
+            font-family: monospace;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .error-msg {
+            color: #ff5a2a;
+            margin-top: 1rem;
+            font-size: 0.8rem;
+        }
+        .red-words-wall {
+            background: #000000;
+            position: relative;
+            overflow: hidden;
+            min-height: 100vh;
+        }
+        .random-wall {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            min-height: 100vh;
+        }
+        .glow-word-random {
+            position: absolute;
+            font-family: 'Segoe UI', 'Courier New', monospace;
+            font-weight: 400;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: #ff3a3a;
+            text-shadow: 0 0 5px #ff0000, 0 0 8px #ff3300;
+            animation: softBlink 1.6s infinite alternate;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            cursor: pointer;
+        }
+        .glow-word-random.show {
+            opacity: 1;
+        }
+        @keyframes softBlink {
+            0% { text-shadow: 0 0 2px red, 0 0 6px darkred; opacity: 0.7; }
+            100% { text-shadow: 0 0 12px #ff6666, 0 0 20px #ff0000; opacity: 1; }
+        }
+        .loading-screen {
+            background: #000000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+        }
+        .progress-bar-container {
+            width: 260px;
+            background: #1f1f1f;
+            border-radius: 20px;
+            height: 12px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #ff6a3a;
+            border-radius: 20px;
+            transition: width 0.2s linear;
+        }
+        .progress-text {
+            color: #ffaa7a;
+            font-size: 1.3rem;
+            font-family: monospace;
+        }
+        .post-feed {
+            background: #030303;
+            color: #dddddd;
+            min-height: 100vh;
+            padding: 2rem 1rem 3rem 1rem;
+        }
+        .feed-header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            padding: 0 1.5rem 1.5rem 1.5rem;
+            border-bottom: 1px solid #2a2a2a;
+            margin-bottom: 2rem;
+        }
+        .avatar {
+            width: 48px;
+            height: 48px;
+            background: #111111;
+            border-radius: 50%;
+            border: 1px solid #3a3a3a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #888;
+        }
+        .username-header {
+            font-size: 1.25rem;
+            background: #0f0f0f;
+            padding: 6px 12px;
+            border-radius: 60px;
+        }
+        .post-card {
+            background: #0c0c0c;
+            border: 1px solid #292929;
+            border-radius: 24px;
+            margin: 1.2rem auto;
+            max-width: 700px;
+            padding: 1.2rem 1.8rem;
+        }
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 0.8rem;
+        }
+        .post-author {
+            font-weight: bold;
+            color: #d97a4a;
+        }
+        .post-ip {
+            font-size: 0.7rem;
+            background: #1f1f1f;
+            padding: 2px 8px;
+            border-radius: 20px;
+            color: #8fbc8f;
+        }
+        .post-title {
+            font-size: 1.3rem;
+            margin: 12px 0 8px;
+            color: #efb38a;
+        }
+        .post-content {
+            color: #bbbbbb;
+            line-height: 1.4;
+            margin-bottom: 1rem;
+        }
+        .comment-btn {
+            background: none;
+            border: 1px solid #7a4a32;
+            color: #ffaa7a;
+            padding: 6px 14px;
+            border-radius: 30px;
+            width: auto;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        .voice-btn {
+            background: #2a1a12;
+            border: 1px solid #b55a32;
+            padding: 6px 16px;
+            border-radius: 40px;
+            display: inline-block;
+            cursor: pointer;
+            margin: 8px 0 12px 0;
+            font-size: 0.85rem;
+        }
+        .voice-btn:hover { background: #4e2a1c; }
+        .modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.96);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-content {
+            background: #0b0b0b;
+            width: 90%;
+            max-width: 550px;
+            border-radius: 32px;
+            border: 1px solid #5a3a2a;
+            padding: 1.8rem;
+            position: relative;
+            color: #eee;
+        }
+        .close-modal {
+            position: absolute;
+            top: 12px; right: 20px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #aa5a3a;
+        }
+        .comment-area {
+            margin-top: 1.5rem;
+            border-top: 1px dashed #3a3a3a;
+            padding-top: 1rem;
+        }
+        .comment-area > div:first-child {
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #d98a5a;
+        }
+        .morse {
+            font-family: monospace;
+            background: #1c1c1c;
+            padding: 8px 12px;
+            border-radius: 18px;
+            word-break: break-all;
+            letter-spacing: 1px;
+        }
+        .small-note {
+            font-size: 0.7rem;
+            color: #7f7f7f;
+            margin-top: 6px;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #2b2b2b;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+<div id="loginScreen" class="screen login-container">
+    <div class="login-card">
+        <div class="login-title">[ PROPHET//终端 ]</div>
+        <div class="input-group"><label>账号</label><input type="text" id="username" value="prophet" readonly></div>
+        <div class="input-group"><label>通行码</label><input type="password" id="password" placeholder="尝试密码" autocomplete="off"></div>
+        <button id="loginBtn">⟡ 验证身份 ⟡</button>
+        <div id="loginError" class="error-msg"></div>
+    </div>
+</div>
+<div id="redWallScreen" class="screen red-words-wall hidden"><div class="random-wall" id="randomWall"></div></div>
+<div id="loadingScreen" class="screen loading-screen hidden">
+    <div class="progress-bar-container"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressPercent">0%</div>
+</div>
+<div id="postScreen" class="screen post-feed hidden">
+    <div class="feed-header"><span class="username-header">prophet</span><div class="avatar">◉</div></div>
+    <div id="postsContainer"></div>
+    <footer>✧ 边缘记录 #03 ✧</footer>
+</div>
+<script>
+    const VALID_USER = "prophet";
+    const VALID_PASS = "404Player";
+    const loginScreen = document.getElementById('loginScreen');
+    const redWallScreen = document.getElementById('redWallScreen');
+    const loadingScreen = document.getElementById('loadingScreen');
+    const postScreen = document.getElementById('postScreen');
+    const passwordInput = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginErrorDiv = document.getElementById('loginError');
+    let audioCtx = null;
+    function initAudio() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playClick(volume = 0.12, duration = 0.05) {
+        if (!audioCtx) return;
+        try {
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = 'sine';
+            osc.frequency.value = 1800;
+            gain.gain.setValueAtTime(volume, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.start();
+            osc.stop(now + duration);
+        } catch(e) { console.warn(e); }
+    }
+    function playMorseCodeClicks() {
+        if (!audioCtx) return;
+        const fullMorse = ".... . .-.. .-.. --- / -. --- - / - . .-.. .-.. / .... .. -- / .. / .- -- / .... . .-. .";
+        const chars = fullMorse.split('');
+        let delay = 0;
+        const dot = 0.1, dash = 0.3, charGap = 0.12, wordGap = 0.5;
+        for (let ch of chars) {
+            if (ch === '.') { setTimeout(() => playClick(0.12, dot), delay * 1000); delay += dot + 0.05; }
+            else if (ch === '-') { setTimeout(() => playClick(0.12, dash), delay * 1000); delay += dash + 0.05; }
+            else if (ch === ' ') delay += charGap;
+            else if (ch === '/') delay += wordGap;
+        }
+    }
+    function showError(msg) {
+        loginErrorDiv.innerText = msg;
+        setTimeout(() => { if(loginErrorDiv) loginErrorDiv.innerText = ''; }, 2000);
+        passwordInput.style.borderColor = "#ff4a2a";
+        setTimeout(() => { if(passwordInput) passwordInput.style.borderColor = "#5a3a2a"; }, 500);
+    }
+    function onLoginSuccess() {
+        loginScreen.classList.add('hidden');
+        generateRandomRedWords();
+        redWallScreen.classList.remove('hidden');
+        passwordInput.value = '';
+        document.title = "未知错误";
+    }
+    function generateRandomRedWords() {
+        const container = document.getElementById('randomWall');
+        if (!container) return;
+        container.innerHTML = '';
+        const count = 140 + Math.floor(Math.random() * 40);
+        for (let i = 0; i < count; i++) {
+            const word = document.createElement('div');
+            word.className = 'glow-word-random';
+            word.textContent = '离 开 这 里';
+            const randSize = 0.55 + Math.random() * 0.4;
+            word.style.fontSize = `${randSize}rem`;
+            word.style.left = Math.random() * 100 + '%';
+            word.style.top = Math.random() * 100 + '%';
+            word.style.animationDelay = (Math.random() * 1.5) + 's';
+            container.appendChild(word);
+            setTimeout(() => { word.classList.add('show'); }, 10 + Math.random() * 200);
+        }
+        const enterNext = (e) => { if (e.target.classList && e.target.classList.contains('glow-word-random')) enterTransitionToPosts(); };
+        container.addEventListener('click', enterNext);
+        redWallScreen.addEventListener('click', (e) => { if(e.target === redWallScreen || e.target.classList.contains('red-words-wall')) enterTransitionToPosts(); });
+    }
+    let progressInterval = null;
+    function enterTransitionToPosts() {
+        if (progressInterval) clearInterval(progressInterval);
+        redWallScreen.classList.add('hidden');
+        const blankDiv = document.createElement('div');
+        blankDiv.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:1020;';
+        document.body.appendChild(blankDiv);
+        setTimeout(() => {
+            blankDiv.remove();
+            loadingScreen.classList.remove('hidden');
+            const steps = [1,20,50,70,75,80,85,90,99,100];
+            let stepIdx = 0;
+            const progressFill = document.getElementById('progressFill');
+            const progressPercent = document.getElementById('progressPercent');
+            progressInterval = setInterval(() => {
+                if (stepIdx >= steps.length) { clearInterval(progressInterval); progressInterval = null; initPostsAndShow(); return; }
+                const val = steps[stepIdx];
+                progressFill.style.width = val + '%';
+                progressPercent.innerText = val + '%';
+                stepIdx++;
+            }, 180);
+        }, 80);
+    }
+    const fixedIPs = ["IP: 82.15.204.23 (London, Greater London, UK)", "IP: 82.31.112.87 (Manchester, England, UK)", "IP: 82.45.67.12 (Edinburgh, Scotland, UK)"];
+    const postsData = [
+        { title: "首次录播", content: "今天和我的朋友第一次进行联机游戏，希望可以发生一些有趣的事情。", commentType: "morse_only", morseRaw: ".... .- ...- . / -.-- --- ..- / ... . . -. / - .... .. ... / --. .- -- . / ... . . -- ... / --- ..-. ..-.", ip: fixedIPs[0] },
+        { title: "�乱码�#%&", content: "朋友退出游戏后又重新加入了这场游戏，而且一直在发送坐标［999，999］。我尝试tp到那个坐标，发现了一座下界传送门，它已经被激活。朋友ID也变成了乱码『ᚠᛇᚻ᛫ᛗᚨᛞᛖ』，他聊天框里一直在重复“Hello”。之后诡异的是，我无法传送到他的位置，游戏也锁死在困难模式且无法更改。无论怎么调整，难度始终为困难。", commentType: "self_morse_sos", morseSos: "... --- ...", ip: fixedIPs[1] },
+        { title: "🎙️ 未知语音记录", content: "一条来自朋友的语音，点击播放。", commentType: "voice_morse", hasVoice: true, ip: fixedIPs[2] }
+    ];
+    function initPostsAndShow() {
+        loadingScreen.classList.add('hidden');
+        const container = document.getElementById('postsContainer');
+        container.innerHTML = '';
+        postsData.forEach((post, idx) => {
+            const card = document.createElement('div');
+            card.className = 'post-card';
+            let extraHtml = '';
+            if (post.hasVoice) extraHtml = `<div class="voice-btn" data-voice="true">🔊 播放语音</div>`;
+            card.innerHTML = `<div class="post-header"><span class="post-author">prophet</span><span class="post-ip">${escapeHtml(post.ip)}</span></div><div class="post-title">${escapeHtml(post.title)}</div><div class="post-content">${escapeHtml(post.content)}</div>${extraHtml}<button class="comment-btn" data-idx="${idx}">💬 打开评论</button>`;
+            container.appendChild(card);
+            if (post.hasVoice) {
+                const voiceBtn = card.querySelector('.voice-btn');
+                voiceBtn.addEventListener('click', (e) => { e.stopPropagation(); initAudio(); if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); playMorseCodeClicks(); });
+            }
+        });
+        document.querySelectorAll('.comment-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.getAttribute('data-idx'));
+                const post = postsData[idx];
+                if (post) showCommentModal(post, idx);
+            });
+        });
+        postScreen.classList.remove('hidden');
+        document.title = "未知错误";
+    }
+    function showCommentModal(post, idx) {
+        let commentHtml = '';
+        if (idx === 0) commentHtml = `<div class="comment-area"><div>评论区</div><div class="morse">${post.morseRaw}</div><div class="small-note">来自同一终端</div></div>`;
+        else if (idx === 1) commentHtml = `<div class="comment-area"><div>评论区</div><div class="morse">${post.morseSos}</div><div class="small-note">来自同一终端</div></div>`;
+        else if (idx === 2) commentHtml = `<div class="comment-area"><div>评论区</div><div class="morse">-.. --- -. .----. - / - . .-.. .-.. / .... .. -- / .. / .- -- / .... . .-. .</div><div class="small-note">来自同一终端</div></div>`;
+        const modalDiv = document.createElement('div');
+        modalDiv.className = 'modal';
+        modalDiv.innerHTML = `<div class="modal-content"><span class="close-modal">&times;</span><h3>📖 ${escapeHtml(post.title)}</h3><div style="margin:12px 0;">${escapeHtml(post.content)}</div>${commentHtml}<div style="margin-top:12px;font-size:0.7rem;color:#6a6a6a;">⚡ 此留言仅可在此界面查看</div></div>`;
+        document.body.appendChild(modalDiv);
+        setTimeout(() => modalDiv.classList.add('active'), 10);
+        const closeModal = () => { modalDiv.classList.remove('active'); setTimeout(() => modalDiv.remove(), 300); };
+        modalDiv.querySelector('.close-modal').addEventListener('click', closeModal);
+        modalDiv.addEventListener('click', (e) => { if(e.target === modalDiv) closeModal(); });
+    }
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+    function attemptLogin() { if (passwordInput.value === VALID_PASS) onLoginSuccess(); else showError("✘ 密码错误 · 拒绝访问 ✘"); }
+    loginBtn.addEventListener('click', attemptLogin);
+    passwordInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') attemptLogin(); });
+    const usernameField = document.getElementById('username');
+    usernameField.addEventListener('input', function() { if(this.value !== VALID_USER) this.value = VALID_USER; });
+    document.body.addEventListener('click', () => { if (!audioCtx) initAudio(); else if (audioCtx.state === 'suspended') audioCtx.resume(); }, { once: true });
+    window.addEventListener('load', () => { passwordInput.focus(); console.log("%c终端已加载 // 密码: 404Player", "color:#dd6a3a"); document.title = "未知错误"; });
+</script>
+</body>
+</html>
